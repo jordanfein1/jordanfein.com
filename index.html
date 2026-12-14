@@ -2484,7 +2484,7 @@ class Component extends DCLogic {
       year: new Date().getFullYear(),
       nameEnter: () => { if (!this.state.popup) { this._nameCursorPrev = this.state.cursor; this.setState({ cursor: "name" }); } },
       nameLeave: () => { if (this.state.cursor === "name") this.setState({ cursor: this._nameCursorPrev && this._nameCursorPrev !== "name" ? this._nameCursorPrev : "idle" }); },
-      cursorSize: cursorMode === "name" ? "58px" : cursorMode === "idle" || (cursorMode === "play" && this.state.sound) ? "13px" : "84px",
+      cursorSize: cursorMode === "name" ? "58px" : cursorMode === "idle" || (cursorMode === "play" && this.state.sound) ? "13px" : "78px",
       cursorFill: cursorMode === "name" ? "#f2efe9" : cursorMode === "idle" || (cursorMode === "play" && this.state.sound) ? "transparent" : (this.state.popup && !this.state.chrome && !popCreditsOn ? "rgba(10,10,11,0.82)" : "#f2efe9"),
       cursorLabel: cursorLabels[cursorMode] || "",
       ...(() => {
@@ -2503,7 +2503,7 @@ class Component extends DCLogic {
         if (FEATURED.length < 2 || !e || !e.currentTarget) return;
         const r = e.currentTarget.getBoundingClientRect();
         const x = (e.clientX - r.left) / r.width;
-        let z = x < 0.22 ? "prev" : x > 0.78 ? "next" : "play";
+        let z = "play";
         if (this._playHoldUntil) {
           if (z !== this._playHoldZone) { this._playHoldUntil = 0; clearTimeout(this._playHoldT); }
           else z = "play";
