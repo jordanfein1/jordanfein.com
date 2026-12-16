@@ -193,6 +193,7 @@
           </div>
         </sc-if>
         <div aria-hidden="true" data-hero-poster="1" style="position: absolute; inset: 0; background-color: #000000; background-image: {{ heroPoster }}; background-size: cover; background-position: center; transform: scale({{ heroFill }}); filter: blur(22px) brightness(0.5); animation: heroBreathe 5s ease-in-out infinite alternate; transition: opacity 1.6s ease, background-image 0.2s linear;"></div>
+        <div aria-hidden="true" data-hero-snap="1" style="position: absolute; inset: 0; z-index: 2; pointer-events: none; background-color: transparent; background-size: cover; background-position: center; transform: scale({{ heroFill }}); opacity: 0; transition: opacity 0.12s ease;"></div>
         <sc-if value="{{ playerIsMux }}" hint-placeholder-val="{{ false }}">
           <video key="featured-slot-0" data-hq="1" data-slot="0" data-active="{{ slot0Active }}" data-mux="{{ slot0Mux }}" data-muted="{{ slot0Muted }}" data-loop="1" playsInline="{{ true }}" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale({{ slot0Fill }}); background: transparent; opacity: 0; transition: opacity 0.45s ease, filter 1.6s cubic-bezier(0.22,1,0.36,1);"></video>
           <video key="featured-slot-1" data-hq="1" data-slot="1" data-active="{{ slot1Active }}" data-mux="{{ slot1Mux }}" data-muted="{{ slot1Muted }}" data-loop="1" playsInline="{{ true }}" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale({{ slot1Fill }}); background: transparent; opacity: 0; transition: opacity 1s ease;"></video>
@@ -2270,6 +2271,16 @@ class Component extends DCLogic {
     }).catch(() => { clearTimeout(this._sheetT); this.setState({ sheetReady: true }); });
   }
 
+  snapUrl(id) { return "https://image.mux.com/" + id + "/thumbnail.webp?width=" + (this._narrow ? 900 : 1600) + "&time=" + (THUMB_AT[id] || 0); }
+  prewarmFeatured() {
+    if (this._fwarm === FEATURED.map((f) => f.vid).join("|")) return;
+    this._fwarm = FEATURED.map((f) => f.vid).join("|");
+    FEATURED.forEach((f) => {
+      if (!MUX.has(f.vid)) return;
+      const im = new Image(); im.decoding = "async"; im.src = this.snapUrl(f.vid);
+      try { fetch("https://stream.mux.com/" + f.vid + ".m3u8", { mode: "cors", credentials: "omit" }).catch(() => {}); } catch (e) {}
+    });
+  }
   syncSlots() {
     const vids = document.querySelectorAll("video[data-slot]");
     if (vids.length < 2) return;
@@ -2285,10 +2296,12 @@ class Component extends DCLogic {
             this._heroIn = true;
             v.style.transition = "none"; v.style.filter = "blur(22px) brightness(0.5)"; v.style.opacity = "1";
             void v.offsetWidth;
-            v.style.transition = "opacity 1s ease, filter 1.6s cubic-bezier(0.22,1,0.36,1)"; v.style.filter = "none";
+            v.style.transition = "opacity 0.45s ease, filter 1.6s cubic-bezier(0.22,1,0.36,1)"; v.style.filter = "none";
             const ps = document.querySelector("[data-hero-poster]"); if (ps) setTimeout(() => { ps.style.opacity = "0"; }, 1600);
+            setTimeout(() => { try { this.prewarmFeatured(); } catch (e) {} }, 1200);
           }
           v.style.opacity = "1";
+          const sn = document.querySelector("[data-hero-snap]"); if (sn) { sn.style.transition = "opacity 0.35s ease"; sn.style.opacity = "0"; }
           vids.forEach((o) => {
             if (o === v) return;
             o.style.zIndex = "0";
@@ -2300,6 +2313,10 @@ class Component extends DCLogic {
       if (on) {
         clearTimeout(v._outT);
         if (hold) { if (!v.paused) { try { v.pause(); } catch (e) {} } return; }
+        if (this._heroIn && (v.paused || v.readyState < 3)) {
+          const sn = document.querySelector("[data-hero-snap]"); const id = v.getAttribute("data-mux");
+          if (sn && id && sn._id !== id) { sn._id = id; sn.style.transition = "opacity 0.12s ease"; sn.style.backgroundImage = 'url("' + this.snapUrl(id) + '")'; sn.style.opacity = "1"; }
+        }
         if (v.paused && v.readyState >= 2) v.play().catch(() => {});
         if (!v.paused && v.readyState >= 3) { v.style.zIndex = "1"; v.style.opacity = "1"; }
       } else {
@@ -2370,7 +2387,7 @@ class Component extends DCLogic {
           const h = new window.Hls(hq
             ? { capLevelToPlayerSize: false, startLevel: this._heroIn ? -1 : 0, abrEwmaDefaultEstimate: 20000000, abrBandWidthFactor: 0.95, abrBandWidthUpFactor: 0.9, maxBufferLength: 30, maxMaxBufferLength: 60, testBandwidth: true, startPosition: startAt || -1 }
             : { capLevelToPlayerSize: true, startLevel: v.getAttribute("data-muted") !== "0" ? 0 : -1, maxBufferLength: v.getAttribute("data-muted") !== "0" ? 8 : 30, startPosition: startAt || -1 });
-          if (hq) h.on(window.Hls.Events.MANIFEST_PARSED, (ev, data) => { const top = (data.levels || h.levels).length - 1; if (top >= 0 && !this._heroIn) { h.startLevel = 0; h.nextLevel = -1; return; } if (top >= 0) { h.startLevel = top; h.nextLevel = top; h.autoLevelCapping = -1; } });
+          if (hq) h.on(window.Hls.Events.MANIFEST_PARSED, (ev, data) => { const top = (data.levels || h.levels).length - 1; if (top >= 0 && !this._heroIn) { h.startLevel = 0; h.nextLevel = -1; return; } if (top >= 0) { const lv = (data.levels || h.levels); let st = top; for (let i = top; i >= 0; i--) { if ((lv[i].height || 0) <= 720) { st = i; break; } } h.startLevel = st; h.nextLevel = -1; h.autoLevelCapping = -1; } });
           h.loadSource(url); h.attachMedia(v); v._hls = h;
         }
         else if (!window.Hls && (this._hlsWait = (this._hlsWait || 0) + 1) < 60) { setTimeout(go, 150); return; }
