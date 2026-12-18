@@ -2778,7 +2778,16 @@ class Component extends DCLogic {
           barDuration: active && this.state.advancing ? (this.advanceMs / 1000) + "s" : active ? "0.4s" : "0s",
           enter: () => { clearTimeout(this._railCurT); if (this.state.cursor !== "rail") this.setState({ cursor: "rail" }); this.hoverRail(i); },
           leave: () => { clearTimeout(this._railCurT); this._railCurT = setTimeout(() => { if (this.state.cursor === "rail") this.setState({ cursor: this.state.playerHover ? "play" : "idle" }); }, 60); },
-          select: () => { clearTimeout(this._railTimer); this.pick(i); }
+          select: (e) => {
+            if (e && e.stopPropagation) e.stopPropagation();
+            clearTimeout(this._railTimer); this.pick(i);
+            if (this._narrow) {
+              const q = FEATURED[i]; if (!q) return;
+              const rec = ARCHIVE.find((r) => r.vid === q.vid) || { title: q.title, kind: q.subtitle, vid: q.vid };
+              this.stopAdvance();
+              if (!this.nativePlay(rec)) { this.setState({ popup: rec, popFromWork: true, credits: false, cursor: "close", chrome: true, sound: false }); this.showChrome(); }
+            }
+          }
         };
       })())),
 
