@@ -403,7 +403,7 @@
           <img sc-camel-src="{{ portraitSrc }}" loading="lazy" alt="Portrait of director Jordan Fein" decoding="async" ref="{{ photoImgRef }}" style="width: 100%; height: 100%; object-fit: cover; object-position: center 30%; display: block; transform: translate3d(0,0,0) scale(1); transform-origin: 50% 40%; will-change: transform; backface-visibility: hidden;">
           <div style="position: absolute; left: 0; right: 0; bottom: -1px; height: 60%; animation: shadeIn 1.2s ease 0.9s both; background: linear-gradient(0deg, #0a0a0b 0%, rgba(10,10,11,0.78) 14%, rgba(10,10,11,0.35) 55%, rgba(10,10,11,0) 100%); pointer-events: none;"></div>
         </div>
-        <h2 ref="{{ headRef }}" data-anchor="1" aria-label="Texas raised, NY + LA Based, Emmy winning director" style="position: absolute; left: 24px; right: 24px; bottom: 28px; z-index: 2; margin: 0; font-size: clamp(20px, 7.6cqw, 76px); line-height: 0.94; font-weight: 700; letter-spacing: -0.015em; text-transform: uppercase; color: #f2efe9; text-shadow: 0 2px 30px rgba(0,0,0,0.35); display: flex; flex-direction: column; gap: 0;">
+        <h2 ref="{{ headRef }}" data-anchor="1" aria-label="Texas raised, LA + NY Based, Emmy winning director" style="position: absolute; left: 24px; right: 24px; bottom: 28px; z-index: 2; margin: 0; font-size: clamp(20px, 7.6cqw, 76px); line-height: 0.94; font-weight: 700; letter-spacing: -0.015em; text-transform: uppercase; color: #f2efe9; text-shadow: 0 2px 30px rgba(0,0,0,0.35); display: flex; flex-direction: column; gap: 0;">
           <sc-for list="{{ headWords }}" as="word" hint-placeholder-count="5">
             <span aria-hidden="true" style="display: flex; align-self: flex-start; white-space: nowrap; animation: lineUp 1.3s cubic-bezier(0.19,1,0.22,1) {{ word.delay }} both;">
               <sc-for list="{{ word.letters }}" as="l" hint-placeholder-count="6">
@@ -587,7 +587,7 @@ const CREDIT_FIELDS = ["Client", "Agency", "Production Co.", "DP", "Editor", "Ye
 
 const ARCHIVE = [];
 
-const HEADLINE_LINES = ["Texas raised", "NY + LA Based", "Emmy winning", "director"];
+const HEADLINE_LINES = ["Texas raised", "LA + NY Based", "Emmy winning", "director"];
 const STORY_A = " End of story. ";
 const STORY_B = "For now.";
 
