@@ -123,7 +123,7 @@
   @media (min-width: 1020px) { [data-libgrid] { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; } [data-libgrid] > button { grid-column: span 2; } [data-libgrid] > button[data-span="3"] { grid-column: span 3; } [data-libgrid] > button[data-span="6"] { grid-column: span 6; } }
   @keyframes jfspin { to { transform: rotate(360deg); } }
   @keyframes halPulse { 0%, 100% { opacity: 0.5; transform: translate(-50%, -50%) scale(0.9); } 50% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); } }
-  @media (max-width: 700px) { [data-hdr] { flex-direction: column !important; align-items: center !important; justify-content: flex-start !important; gap: 20px !important; } [data-hdr-name] { justify-content: center !important; } [data-hdr-nav] { justify-content: center !important; } [data-hdr-nav] > a, [data-hdr-name] { padding-top: 8px !important; padding-bottom: 8px !important; margin-top: -8px !important; margin-bottom: -8px !important; }
+  @media (max-width: 700px) { [data-rail-btn] { padding-right: 0 !important; align-items: center !important; text-align: center !important; } [data-hdr] { flex-direction: column !important; align-items: center !important; justify-content: flex-start !important; gap: 20px !important; } [data-hdr-name] { justify-content: center !important; } [data-hdr-nav] { justify-content: center !important; } [data-hdr-nav] > a, [data-hdr-name] { padding-top: 8px !important; padding-bottom: 8px !important; margin-top: -8px !important; margin-bottom: -8px !important; }
     [data-hdr] { padding-top: calc(env(safe-area-inset-top, 0px) + 51px) !important; }
     [data-mtop] { padding-top: calc(env(safe-area-inset-top, 0px) + 145px) !important; }
     [data-mtop-in] { margin-top: calc(-1 * (env(safe-area-inset-top, 0px) + 145px)) !important; padding-top: calc(env(safe-area-inset-top, 0px) + 145px) !important; }
@@ -258,13 +258,14 @@
 
         <div style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; display: grid; grid-template-columns: repeat({{ projectCount }}, minmax(0, 1fr)); gap: 1px; padding: 0 clamp(16px, 5vw, 28px) 24px; background: linear-gradient(0deg, rgba(10,10,11,0.55), rgba(10,10,11,0));">
           <sc-for list="{{ projects }}" as="p" hint-placeholder-count="6">
-            <button onClick="{{ p.select }}" onMouseEnter="{{ p.enter }}" onMouseLeave="{{ p.leave }}" style="cursor: pointer; text-align: left; background: transparent; border: 0; padding: 12px 10px 8px 0; min-height: 44px; display: flex; flex-direction: column; gap: 9px; opacity: {{ p.opacity }}; transition: opacity 0.4s ease;" style-hover="opacity: 1;">
+            <button data-rail-btn="1" onClick="{{ p.select }}" onMouseEnter="{{ p.enter }}" onMouseLeave="{{ p.leave }}" style="cursor: pointer; text-align: left; background: transparent; border: 0; padding: 12px 10px 8px 0; min-height: 44px; display: flex; flex-direction: column; gap: 9px; opacity: {{ p.opacity }}; transition: opacity 0.4s ease;" style-hover="opacity: 1;">
               <div style="position: relative; width: 100%; height: 1px; background: rgba(232,226,214,0.16);">
                 <div key="{{ p.barKey }}" style="position: absolute; left: 0; top: 0; height: 1px; width: 100%; transform-origin: left; background: {{ p.barColor }}; animation: barIn {{ p.barDuration }} linear both;"></div>
               </div>
               <div style="display: flex; gap: 8px; align-items: baseline; font-family: 'Courier Prime', 'Courier New', monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: {{ p.labelColor }};">
-                <span style="color: {{ p.numColor }};">{{ p.num }}</span>
+                <sc-if value="{{ p.showTitle }}" hint-placeholder-val="{{ true }}"><span style="color: {{ p.numColor }};">{{ p.num }}</span></sc-if>
                 <sc-if value="{{ p.showTitle }}" hint-placeholder-val="{{ true }}"><span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.3; padding-bottom: 0.12em;">{{ p.title }}</span></sc-if>
+                <sc-if value="{{ p.showShort }}" hint-placeholder-val="{{ false }}"><span style="display: block; width: 100%; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 9px; letter-spacing: 0.05em; line-height: 1.3; padding-bottom: 0.12em;">{{ p.shortTitle }}</span></sc-if>
               </div>
             </button>
           </sc-for>
@@ -574,6 +575,13 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;accentColor&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#e8e2d6&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;options&quot;:[&quot;#e8e2d6&quot;,&quot;#9fb3a8&quot;,&quot;#b9a48c&quot;,&quot;#8fa2c4&quot;]},&quot;autoplayPreviews&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Behavior&quot;},&quot;advanceSeconds&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;default&quot;:7,&quot;min&quot;:4,&quot;max&quot;:20,&quot;step&quot;:1,&quot;unit&quot;:&quot;s&quot;,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Behavior&quot;}}">
 const FEATURED = [];
+const SHORT_NAMES = { "team usa soccer": "Soccer", "the blessing": "Blessing", "formula 1": "F1", "land rover": "Rover", "penn state health": "Penn St.", "new york city ballet": "Ballet", "brad pitt around the table": "F1 Cast" };
+function shortName(t) {
+  const k = String(t || "").trim().toLowerCase();
+  if (SHORT_NAMES[k]) return SHORT_NAMES[k];
+  const w = String(t || "").replace(/^(the|a|an)\s+/i, "").split(/[\s:\-–—/]+/).filter(Boolean);
+  return w[0] || "";
+}
 
 const CREDIT_FIELDS = ["Client", "Agency", "Production Co.", "DP", "Editor", "Year", "Format", "Awards"];
 
@@ -2770,6 +2778,8 @@ class Component extends DCLogic {
         return {
           num: pad(i + 1),
           title: p.title,
+          shortTitle: shortName(p.title),
+          showShort: !!this._narrow,
           opacity: active ? 1 : 0.5,
           labelColor: active ? "#f2efe9" : "#c4beb5",
           numColor: active ? accent : "#8d8880",
